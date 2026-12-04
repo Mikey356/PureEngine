@@ -19,14 +19,11 @@ struct Vertex
 	glm::vec3 tangent;
 };
 
-enum struct TextureType 
+struct Material
 {
-	DIFFUSE, 
-	ROUGHNESS, 
-	EMISSION, 
-	NORMAL,
-	AO,
-	BUMP
+	uint32_t baseColor;
+	uint32_t normalMap;
+	uint32_t rma;
 }; 
 
 struct Transform
