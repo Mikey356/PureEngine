@@ -2,7 +2,9 @@
 #define TINYOBJLOADER_DISABLE_FAST_FLOAT
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tinyobj_loader.h"
+#include "Renderer/Types/Texture.h"
 #include <iostream>
+
 
 void Model::Load(const std::string& path)
 {
@@ -76,20 +78,9 @@ void Model::Load(const std::string& path)
             }
            
             index_offset += vertCount;
-            //tinyobj material
-            shape.mesh.material_ids[f];
-
-            mats = materials;
-            tinyobj::material_t& baseColor = materials.emplace_back();
-            
-            // make different material types and add it to the vector
-            baseColor.diffuse = diffuseTexture.rgb;
-            tinyobj::material_t& emission = materials.emplace_back();
-            tinyobj::material_t& normal = materials.emplace_back();
-            tinyobj::material_t& roughness = materials.emplace_back();
-
-            // maybe this works for the materials idk
-            /*shapes[f].mesh.material_ids[f];*/
+        
+           shape.mesh.material_ids[f];
+           
         }
         
    
@@ -98,6 +89,7 @@ void Model::Load(const std::string& path)
         mesh.Upload();
     }
 }
+
 
 void Model::Load(const std::vector<Vertex>& vertices, const std::vector<uint32_t>& indices)
 {

@@ -43,12 +43,12 @@ namespace Renderer
 
 	void RenderFrame()
 	{
-		//Model* model1 = GetModel("Mech");
-		Model* model2 = GetModel("Backpack");
+		Model* model1 = GetModel("Mech");
+		//Model* model2 = GetModel("Backpack");
 		Shader* quadShader = GetShader("QuadShader");
 		if (!quadShader) return;
-		//if (!model1) return;
-		if (!model2) return;
+		if (!model1) return;
+		//if (!model2) return;
 		// Clear framebuffer
 		glClearColor(0.4, 0.3, 2, 1.0);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -62,22 +62,22 @@ namespace Renderer
 		quadShader->SetMat4("u_view", view);
 
 		
-		Transform transform;
+		/*Transform transform;
 	
 		transform.scale = glm::vec3(.5f);
-		quadShader->SetMat4("u_model", transform.ToMat4());
+		quadShader->SetMat4("u_model", transform.ToMat4());*/
 		
-	/*	for (Mesh& mesh : model1->m_meshes)
-		{
-			glBindVertexArray(mesh.m_vao);
-			glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
-		}*/
-
-		for (Mesh& mesh : model2->m_meshes)
+		for (Mesh& mesh : model1->m_meshes)
 		{
 			glBindVertexArray(mesh.m_vao);
 			glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
 		}
+
+		/*for (Mesh& mesh : model2->m_meshes)
+		{
+			glBindVertexArray(mesh.m_vao);
+			glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
+		}*/
 
 	}
 

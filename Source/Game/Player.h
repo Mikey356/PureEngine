@@ -18,5 +18,5 @@ private:
 	Camera m_camera;
 	glm::vec3 m_position = glm::vec3(0.0f);
 	glm::vec3 m_rotation = glm::vec3(0.0f);
-	float m_movementSpeed = 8.0f;
+	float m_movementSpeed = 4.5f;
 };

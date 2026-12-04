@@ -10,11 +10,11 @@ out vec3 v_normal;
 
 uniform mat4 u_projection;
 uniform mat4 u_view;
-uniform mat4 u_model;
+
 void main()
 {
-	vec4 worldPosition = u_model * vec4(attrib_pos,1.0f);
+	vec4 worldPosition = vec4(attrib_pos,1.0f);
 	v_worldPos = worldPosition.xyz;
 	v_normal = attrib_normal;
-	gl_Position = u_projection * u_view * u_model * worldPosition;
+	gl_Position = u_projection * u_view  * worldPosition;
 }
