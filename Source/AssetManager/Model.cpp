@@ -18,9 +18,9 @@ void Model::Load(const std::string& path)
 
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, path.c_str());
 
-    if (!warn.empty()) std::cout << warn << '\n';
-    if (!err.empty())  std::cerr << err << '\n';
-    if (!ret)          exit(1);
+    //if (!warn.empty()) std::cout << warn << '\n';
+    //if (!err.empty())  std::cerr << err << '\n';
+    //if (!ret)          exit(1);
 
     // Loop over meshes in the model
     for (tinyobj::shape_t& shape : shapes) 
