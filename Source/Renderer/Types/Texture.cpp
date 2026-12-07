@@ -1,27 +1,26 @@
 #include "Texture.h"
+
 #include <glad/glad.h>
 #include <stb_image.h>
+
 #include <iostream>
+#include <filesystem>
 
 
-
-void Texture::LoadTexture(const std::string& path, const std::string& directory)
+void Texture::LoadTexture(const std::string& path)
 {	
-    
-   std::string filename = std::string(path);
-   filename = directory + '/' + filename;
-
+   
    glGenTextures(1, &m_handle);
 
-  
-   unsigned char* data = stbi_load(filename.c_str(), &m_width, &m_height, &m_nrChannels, 0);
+   unsigned char* data = stbi_load(path.c_str(), &m_width, &m_height, &m_nrChannels, 0);
+
    if (data)
    {
        GLenum format;
        if (m_nrChannels == 1)
            format = GL_RED;
        else if (m_nrChannels == 3)
-           format = m_nrChannels;
+           format = GL_RGB;
        else if (m_nrChannels == 4)
            format = GL_RGBA;
 
@@ -35,6 +34,7 @@ void Texture::LoadTexture(const std::string& path, const std::string& directory)
        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
        stbi_image_free(data);
+      
    }
 
    else
@@ -42,5 +42,10 @@ void Texture::LoadTexture(const std::string& path, const std::string& directory)
        std::cout << "Texture failed to load at path: " << path << std::endl;
        stbi_image_free(data);
    }
+   
+}
 
+const std::string& Texture::GetName() 
+{
+    return m_name;
 }

@@ -1,5 +1,8 @@
 #pragma once
-#include "Player.h"
+#include "Objects/GameObject.h"
+#include "Objects/Player.h"
+
+#include <vector>
 
 namespace Game
 {
@@ -7,5 +10,7 @@ namespace Game
 	void Update();
 
 	Player& GetPlayer();
-	/*const float& GetDeltaTime();*/
+	/*const float GetDeltaTime();*/
+
+	std::vector<GameObject>& GetGameObjects();
 }

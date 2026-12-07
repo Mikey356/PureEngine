@@ -1,11 +1,15 @@
-#include "Renderer/Renderer.h"
+#include "Renderer.h"
+
 #include "OpenGL/Essentials/Shader.h"
 #include "Backend/Backend.h"
 #include "Game/Game.h"
-#include "Types/constants.h"
+#include "Types/Constants.h"
 #include "AssetManager/Model.h"
+#include "AssetManager/AssetManager.h"
+
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
+
 #include <iostream>
 #include <unordered_map>
 
@@ -43,16 +47,11 @@ namespace Renderer
 
 	void RenderFrame()
 	{
-		Model* model1 = GetModel("Mech");
-		//Model* model2 = GetModel("Backpack");
 		Shader* quadShader = GetShader("QuadShader");
 		if (!quadShader) return;
-		if (!model1) return;
-		//if (!model2) return;
-		// Clear framebuffer
+		
 		glClearColor(0.4, 0.3, 2, 1.0);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 		
 		Camera& camera = g_player.GetCamera();
 		glm::mat4 projection = glm::perspective(glm::radians(PURE_FOV), (float)Backend::GetCurrentWindowWidth() / Backend::GetCurrentWindowHeight(), PURE_NEAR_PLANE, PURE_FAR_PLANE);
@@ -61,23 +60,33 @@ namespace Renderer
 		quadShader->SetMat4("u_projection", projection);
 		quadShader->SetMat4("u_view", view);
 
-		
-		/*Transform transform;
-	
-		transform.scale = glm::vec3(.5f);
-		quadShader->SetMat4("u_model", transform.ToMat4());*/
-		
-		for (Mesh& mesh : model1->m_meshes)
+		// Render game objects
+		for (GameObject& gameObject : Game::GetGameObjects())
 		{
-			glBindVertexArray(mesh.m_vao);
-			glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
-		}
+			Model* model = GetModel(gameObject.GetModelName());
+			if (!model) continue;
 
-		/*for (Mesh& mesh : model2->m_meshes)
-		{
-			glBindVertexArray(mesh.m_vao);
-			glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
-		}*/
+			quadShader->SetMat4("u_model", gameObject.GetWorldMatrix());
+
+			for (Mesh& mesh : model->m_meshes)
+			{
+				Material* mechMat = AssetManager::GetMaterialByName("Mech");
+				if (!mechMat) return;
+
+				Texture* baseColorTexture = AssetManager::GetTextureByName(mechMat->baseColor);
+				Texture* emissiveTexture = AssetManager::GetTextureByName(mechMat->emissive);
+				Texture* normalMapTexture = AssetManager::GetTextureByName(mechMat->rma);
+				Texture* rmaTexture = AssetManager::GetTextureByName(mechMat->normalMap);
+
+				if (baseColorTexture) glBindTextureUnit(0, baseColorTexture->GetHandle());
+				if (emissiveTexture) glBindTextureUnit(1, emissiveTexture->GetHandle());
+				if (normalMapTexture) glBindTextureUnit(2, normalMapTexture->GetHandle());
+				if (rmaTexture) glBindTextureUnit(3, rmaTexture->GetHandle());
+
+				glBindVertexArray(mesh.m_vao);
+				glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
+			}
+		}
 
 	}
 

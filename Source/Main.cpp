@@ -2,6 +2,8 @@
 #include "Renderer/Renderer.h"
 #include "Input/Input.h"
 #include "Game/Game.h"
+#include "AssetManager/AssetManager.h"
+
 #include <iostream>
 
 void HotKeys();
@@ -9,6 +11,7 @@ void HotKeys();
 int main()
 {
 	Backend::Init("Hog", 1280, 720);
+	AssetManager::Init();
 	Renderer::Init();
 	Game::Init();
 	while (!Backend::WindowShouldClose())

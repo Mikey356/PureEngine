@@ -1,7 +1,10 @@
 #include "Player.h"
+
 #include "Input/Input.h"
-#include "Types/constants.h"
+#include "Types/Constants.h"
+
 #include <iostream>
+
 void Player::Init(const glm::vec3& initialPosition, const glm::vec3& initialRotation)
 {
 	SetPosition(initialPosition);

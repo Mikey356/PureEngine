@@ -17,14 +17,16 @@
     <ClCompile Include="Source\Backend\Backend.cpp" />
     <ClCompile Include="Source\Game\Camera.cpp" />
     <ClCompile Include="Source\Game\Game.cpp" />
-    <ClCompile Include="Source\Game\Player.cpp" />
+    <ClCompile Include="Source\Objects\Player.cpp" />
     <ClCompile Include="Source\Input\Input.cpp" />
     <ClCompile Include="Source\Main.cpp" />
+    <ClCompile Include="Source\Objects\GameObject.cpp" />
     <ClCompile Include="Source\OpenGL\Essentials\Shader.cpp" />
     <ClCompile Include="Source\Renderer\Renderer.cpp" />
     <ClCompile Include="Source\AssetManager\Mesh.cpp" />
     <ClCompile Include="Source\AssetManager\Model.cpp" />
     <ClCompile Include="Source\Renderer\Types\Texture.cpp" />
+    <ClCompile Include="Source\Util\Util.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Outcasts\glad\include\glad\glad.h" />
@@ -32,10 +34,12 @@
     <ClInclude Include="Outcasts\tinyobj\tinyobj_loader.h" />
     <ClInclude Include="Source\AssetManager\AssetManager.h" />
     <ClInclude Include="Source\Backend\Backend.h" />
-    <ClInclude Include="Source\Renderer\Types\common.h" />
+    <ClInclude Include="Source\Math\Transform.h" />
+    <ClInclude Include="Source\Objects\GameObject.h" />
+    <ClInclude Include="Source\Renderer\Types\Common.h" />
     <ClInclude Include="Source\Game\Camera.h" />
     <ClInclude Include="Source\Game\Game.h" />
-    <ClInclude Include="Source\Game\Player.h" />
+    <ClInclude Include="Source\Objects\Player.h" />
     <ClInclude Include="Source\Input\Input.h" />
     <ClInclude Include="Source\Input\keycodes.h" />
     <ClInclude Include="Source\OpenGL\Essentials\Shader.h" />
@@ -43,7 +47,8 @@
     <ClInclude Include="Source\AssetManager\Mesh.h" />
     <ClInclude Include="Source\AssetManager\Model.h" />
     <ClInclude Include="Source\Renderer\Types\Texture.h" />
-    <ClInclude Include="Source\Types\constants.h" />
+    <ClInclude Include="Source\Types\Constants.h" />
+    <ClInclude Include="Source\Util\Util.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Shaders\cube.frag" />

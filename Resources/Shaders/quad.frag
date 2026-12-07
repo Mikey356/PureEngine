@@ -1,8 +1,16 @@
 #version 460 core
 out vec4 FragColor;
 
+layout(binding = 0) uniform sampler2D tex_color;
+layout(binding = 1) uniform sampler2D tex_emi;
+layout(binding = 2) uniform sampler2D tex_normal_map;
+layout(binding = 3) uniform sampler2D tex_rma;
+
 in vec3 v_worldPos;
 in vec3 v_normal;
+in vec3 v_tangent;
+in vec3 v_bitangent;
+in vec2 v_uv;
 
 uniform mat4 u_view;
 float GetAttenuation(vec3 lightPos, vec3 fragPos, float lightRadius)
@@ -18,9 +26,25 @@ float GetAttenuation(vec3 lightPos, vec3 fragPos, float lightRadius)
 
 void main()
 {
+	// Sample materials
+	vec3 baseColor = texture(tex_color, v_uv).rgb;
+	vec3 normalMap = texture(tex_normal_map, v_uv).rgb * 2.0 - 1.0;
+	vec3 rma = texture(tex_rma, v_uv).rgb;
+	vec3 emi = texture(tex_emi, v_uv).rgb;
+
+	// World normal 
+	mat3 tbn = mat3(normalize(v_tangent), normalize(v_bitangent), normalize(v_normal));
+	vec3 worldNormal = normalize(tbn * (normalMap * 2.0 - 1.0));
+
+	// Camera
+	mat4 inverseView = inverse(u_view);
+	vec3 camForward = inverseView[2].xyz;
+	vec3 viewPos = inverseView[3].xyz;
+
+	// Lighting
 	vec3 lightPos = vec3(0, 0.5, -1);
 	vec3 L = normalize(lightPos - v_worldPos);
-	vec3 N = normalize(v_normal);
+	vec3 N = worldNormal;
 	
 	vec3 lightColor = vec3(1, .0, .0);
 	float lightIntensity = .7;
@@ -28,14 +52,10 @@ void main()
 	
 	float dist = distance(lightPos, v_worldPos);
 	float attenuation = GetAttenuation(lightPos, v_worldPos, lightRadius);
-
-	mat4 inverseView = inverse(u_view);
-	vec3 camForward = inverseView[2].xyz;
-	vec3 viewPos = inverseView[3].xyz;
 	
 	// Diffuse
 	float ndotl = dot(N, L);
-	vec3 diffuse = vec3(ndotl) * lightColor;	
+	vec3 diffuse = vec3(ndotl) * lightColor * baseColor;	
 	
 	// Specular
 	vec3 viewDir = normalize(viewPos - v_worldPos);

@@ -81,7 +81,7 @@ namespace Backend
 		const GLubyte* renderer = glGetString(GL_RENDERER);
 		std::cout << "\nVendor: " << vendor << "\n";
 		std::cout << "\nGPU: " << renderer << "\n";
-		std::cout << "\nGL version: " << major << "." << minor << "\n";
+		std::cout << "\nGL version: " << major << "." << minor << "\n\n\n";
 
 		return true;
 	}

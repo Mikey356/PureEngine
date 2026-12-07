@@ -4,7 +4,7 @@
 #define PURE_HALF_PI (PURE_PI / 2)
 #define PURE_NEAR_PLANE 0.1f
 #define PURE_FAR_PLANE  1000.0f
-#define PURE_FOV 100.0f
+#define PURE_FOV 50.0f
 #define PURE_COLOR_WHITE  glm::vec4(1.0f, 1.0f, 1.0f, 1.0f)
 #define PURE_COLOR_BLACK  glm::vec4(0.0f, 0.0f, 0.0f, 0.0f)
 #define PURE_COLOR_RED	glm::vec4(1.0f, 0.0f, 0.0f, 1.0f)
