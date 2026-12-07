@@ -42,7 +42,6 @@ vec3 getNormalFromMap()
     return normalize(TBN * tangentNormal);
 }
 
-// ----------------------------------------------------------------------------
 float DistributionGGX(vec3 N, vec3 H, float roughness)
 {
     float a = roughness*roughness;
@@ -56,7 +55,7 @@ float DistributionGGX(vec3 N, vec3 H, float roughness)
 
     return nom / denom;
 }
-// ----------------------------------------------------------------------------
+
 float GeometrySchlickGGX(float NdotV, float roughness)
 {
     float r = (roughness + 1.0);
@@ -67,7 +66,7 @@ float GeometrySchlickGGX(float NdotV, float roughness)
 
     return nom / denom;
 }
-// ----------------------------------------------------------------------------
+
 float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
 {
     float NdotV = max(dot(N, V), 0.0);
@@ -77,7 +76,7 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
 
     return ggx1 * ggx2;
 }
-// ----------------------------------------------------------------------------
+
 vec3 fresnelSchlick(float cosTheta, vec3 F0)
 {
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
@@ -90,11 +89,12 @@ void main()
 	vec3 normalMap = texture(tex_normal_map, v_uv).rgb;
 	vec3 rma = texture(tex_rma, v_uv).rgb;
 	vec3 emi = texture(tex_emi, v_uv).rgb;
-
+	
 	// World normal 
 	mat3 tbn = mat3(normalize(v_tangent), normalize(v_bitangent), normalize(v_normal));
 	//vec3 worldNormal = normalize(tbn * (normalMap * 2.0 - 1.0));
 	vec3 worldNormal = getNormalFromMap();
+	
 	// Camera
 	mat4 inverseView = inverse(u_view);
 	vec3 camForward = inverseView[2].xyz;
@@ -130,13 +130,9 @@ void main()
     
     // kS is equal to Fresnel
     vec3 kS = F;
-    // for energy conservation, the diffuse and specular light can't
-    // be above 1.0 (unless the surface emits light); to preserve this
-    // relationship the diffuse component (kD) should equal 1.0 - kS.
-    vec3 kD = vec3(1.0) - kS;
-    // multiply kD by the inverse metalness such that only non-metals 
-    // have diffuse lighting, or a linear blend if partly metal (pure metals
-    // have no diffuse light).
+    
+	vec3 kD = vec3(1.0) - kS;
+    
     kD *= 1.0 - rma.y;	 
 	// Diffuse
 	vec3 L = normalize(lightPos - v_worldPos);
@@ -165,5 +161,5 @@ void main()
     lighting = pow(lighting, vec3(1.0/2.2)); 
 
 	FragColor = vec4(vec3(lighting), 1.0);
-	FragColor = vec4(vec3(worldNormal), 1.0);
+	//FragColor = vec4(vec3(worldNormal), 1.0);
 }
