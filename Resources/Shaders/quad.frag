@@ -25,6 +25,23 @@ float GetAttenuation(vec3 lightPos, vec3 fragPos, float lightRadius)
 }
 const float PI = 3.14159265359;
 
+vec3 getNormalFromMap()
+{
+    vec3 tangentNormal = texture(tex_normal_map, v_uv).xyz * 2.0 - 1.0;
+
+    vec3 Q1  = dFdx(v_worldPos);
+    vec3 Q2  = dFdy(v_worldPos);
+    vec2 st1 = dFdx(v_uv);
+    vec2 st2 = dFdy(v_uv);
+
+    vec3 N   = normalize(v_normal);
+    vec3 T  = normalize(Q1*st2.t - Q2*st1.t);
+    vec3 B  = -normalize(cross(N, T));
+    mat3 TBN = mat3(T, B, N);
+
+    return normalize(TBN * tangentNormal);
+}
+
 // ----------------------------------------------------------------------------
 float DistributionGGX(vec3 N, vec3 H, float roughness)
 {
@@ -76,13 +93,8 @@ void main()
 
 	// World normal 
 	mat3 tbn = mat3(normalize(v_tangent), normalize(v_bitangent), normalize(v_normal));
-	vec3 worldNormal = normalize(tbn * (normalMap * 2.0 - 1.0));
-	
-	// pbr math 
-	vec3 F0 = vec3(0.04); 
-	vec3 Lo = vec3(0.0);
-    F0 = mix(F0, baseColor, rma.y);
-
+	//vec3 worldNormal = normalize(tbn * (normalMap * 2.0 - 1.0));
+	vec3 worldNormal = getNormalFromMap();
 	// Camera
 	mat4 inverseView = inverse(u_view);
 	vec3 camForward = inverseView[2].xyz;
@@ -97,6 +109,13 @@ void main()
 	float dist = distance(lightPos, v_worldPos);
 	float attenuation = GetAttenuation(lightPos, v_worldPos, lightRadius);
 	vec3 lightDir = lightPos - v_worldPos;
+
+
+	// pbr math 
+	vec3 F0 = vec3(0.04); 
+	vec3 Lo = vec3(0.0);
+    F0 = mix(F0, baseColor, rma.y);
+	
 	
 	vec3 H = normalize(viewPos + lightDir);
 
@@ -146,4 +165,5 @@ void main()
     lighting = pow(lighting, vec3(1.0/2.2)); 
 
 	FragColor = vec4(vec3(lighting), 1.0);
+	FragColor = vec4(vec3(worldNormal), 1.0);
 }
