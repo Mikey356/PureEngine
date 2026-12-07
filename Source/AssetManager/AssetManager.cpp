@@ -2,6 +2,8 @@
 
 #include "Util/Util.h"
 
+#include <stb_image.h>
+
 #include <unordered_map>
 #include <string>
 #include <iostream>
@@ -16,6 +18,7 @@ namespace AssetManager
 
 	void Init()
 	{
+		
 		Load("Resources/Textures/mech_col.jpg");
 		Load("Resources/Textures/mech_emi.jpg");
 		Load("Resources/Textures/mech_nrm.jpg");
@@ -33,7 +36,7 @@ namespace AssetManager
 	void Load(const std::string& path) 
 	{
 		std::string fileName = Util::GetFileNameFromPath(path);
-
+		stbi_set_flip_vertically_on_load(true);
 		g_textures[fileName] = Texture();
 		g_textures[fileName].LoadTexture(path);
 		std::cout << "Loaded: " << path << " '" << fileName << "'\n";

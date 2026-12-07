@@ -28,7 +28,7 @@ void main()
 {
 	// Sample materials
 	vec3 baseColor = texture(tex_color, v_uv).rgb;
-	vec3 normalMap = texture(tex_normal_map, v_uv).rgb * 2.0 - 1.0;
+	vec3 normalMap = texture(tex_normal_map, v_uv).rgb;
 	vec3 rma = texture(tex_rma, v_uv).rgb;
 	vec3 emi = texture(tex_emi, v_uv).rgb;
 
@@ -42,18 +42,17 @@ void main()
 	vec3 viewPos = inverseView[3].xyz;
 
 	// Lighting
-	vec3 lightPos = vec3(0, 0.5, -1);
-	vec3 L = normalize(lightPos - v_worldPos);
-	vec3 N = worldNormal;
-	
-	vec3 lightColor = vec3(1, .0, .0);
-	float lightIntensity = .7;
+	vec3 lightPos = vec3(0.5, 0.5, -1);
+	vec3 lightColor = vec3(1.0, 1.0, 1.0);
+	float lightIntensity = 2.0;
 	float lightRadius = 10.0;
 	
 	float dist = distance(lightPos, v_worldPos);
 	float attenuation = GetAttenuation(lightPos, v_worldPos, lightRadius);
 	
 	// Diffuse
+	vec3 L = normalize(lightPos - v_worldPos);
+	vec3 N = worldNormal;
 	float ndotl = dot(N, L);
 	vec3 diffuse = vec3(ndotl) * lightColor * baseColor;	
 	
@@ -66,5 +65,5 @@ void main()
 	// final fragment output
 	vec3 lighting = (diffuse + specular) * attenuation * lightIntensity;
 	FragColor = vec4(vec3(lighting), 1.0);
-	
+	FragColor = vec4(worldNormal, 1.0);
 }

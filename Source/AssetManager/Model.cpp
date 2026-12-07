@@ -27,9 +27,8 @@ void Model::Load(const std::string& path)
     {
         std::vector<Vertex> vertices;
         std::vector<uint32_t> indices;
-        std::vector<tinyobj::material_t> mats;
 
-        vertices.reserve(shape.mesh.indices.size());
+        vertices.reserve(shape.mesh.indices.size()); // Note, we're resizing vertices vector by the mesh index count which works because there are always more indices than vertices
         indices.reserve(shape.mesh.indices.size());
 
         // Loop over faces
@@ -71,43 +70,44 @@ void Model::Load(const std::string& path)
                     vertex.uvs.y = attrib.texcoords[2 * size_t(idx.texcoord_index) + 1];
                 }
 
-                // Generate Tangents
-                for (int j = 0; j < indices.size(); j += 3)
-                {
-                    Vertex& vert0 = vertices[indices[j + 0]];
-                    Vertex& vert1 = vertices[indices[j + 1]];
-                    Vertex& vert2 = vertices[indices[j + 2]];
-
-                    glm::vec3 deltaPos1 = vert1.position - vert0.position;
-                    glm::vec3 deltaPos2 = vert2.position - vert0.position;
-                    glm::vec2 deltaUV1 = vert1.uvs - vert0.uvs;
-                    glm::vec2 deltaUV2 = vert2.uvs - vert0.uvs;
-
-                    const float determinant = deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x;
-                    if (std::abs(determinant) < 1e-8f) {
-                        continue;
-                    }
-
-                    float r = 1.0f / determinant;
-                    glm::vec3 tangent = (deltaPos1 * deltaUV2.y - deltaPos2 * deltaUV1.y) * r;
-                    vert0.tangent = tangent;
-                    vert1.tangent = tangent;
-                    vert2.tangent = tangent;
-                }
+               
 
             }
            
-            index_offset += vertCount;
-        
-           shape.mesh.material_ids[f];
+           index_offset += vertCount;
            
         }
         
-   
+        // Generate Tangents
+        for (int j = 0; j < indices.size(); j += 3)
+        {
+            Vertex& vert0 = vertices[indices[j + 0]];
+            Vertex& vert1 = vertices[indices[j + 1]];
+            Vertex& vert2 = vertices[indices[j + 2]];
+
+            glm::vec3 deltaPos1 = vert1.position - vert0.position;
+            glm::vec3 deltaPos2 = vert2.position - vert0.position;
+            glm::vec2 deltaUV1 = vert1.uvs - vert0.uvs;
+            glm::vec2 deltaUV2 = vert2.uvs - vert0.uvs;
+
+            const float determinant = deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x;
+            if (std::abs(determinant) < 1e-8f) {
+                continue;
+            }
+
+            float r = 1.0f / determinant;
+            glm::vec3 tangent = (deltaPos1 * deltaUV2.y - deltaPos2 * deltaUV1.y) * r;
+            vert0.tangent = tangent;
+            vert1.tangent = tangent;
+            vert2.tangent = tangent;
+        }
+
         Mesh& mesh = m_meshes.emplace_back();
         mesh.Create(vertices, indices);
         mesh.Upload();
     }
+
+    std::cout << "Loaded models: " << path << '\n';
 }
 
 

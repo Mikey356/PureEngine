@@ -77,7 +77,6 @@ namespace Renderer
 				Texture* emissiveTexture = AssetManager::GetTextureByName(mechMat->emissive);
 				Texture* normalMapTexture = AssetManager::GetTextureByName(mechMat->rma);
 				Texture* rmaTexture = AssetManager::GetTextureByName(mechMat->normalMap);
-
 				if (baseColorTexture) glBindTextureUnit(0, baseColorTexture->GetHandle());
 				if (emissiveTexture) glBindTextureUnit(1, emissiveTexture->GetHandle());
 				if (normalMapTexture) glBindTextureUnit(2, normalMapTexture->GetHandle());

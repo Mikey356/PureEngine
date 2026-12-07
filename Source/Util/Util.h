@@ -4,5 +4,5 @@
 
 namespace Util
 {
-	const std::string& GetFileNameFromPath(const std::string& path);
+	std::string GetFileNameFromPath(const std::string& path);
 }
