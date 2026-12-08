@@ -4,43 +4,61 @@
 
 #include <stb_image.h>
 
+
 #include <unordered_map>
 #include <string>
 #include <iostream>
+#include <filesystem>
+#include <sys/stat.h>
 
 namespace AssetManager
 {
 	std::unordered_map<std::string, Texture> g_textures;
 	std::unordered_map<std::string, Material> g_materials;
 
-	void Load(const std::string& path);
+	void LoadTexturesFromDirectory(const std::string& directoryPath);
 	
 
 	void Init()
 	{
-		
-		Load("Resources/Textures/mech_col.jpg");
-		Load("Resources/Textures/mech_emi.jpg");
-		Load("Resources/Textures/mech_nrm.jpg");
-		Load("Resources/Textures/mech_rma.jpg");
-		
+	
+		LoadTexturesFromDirectory("D:/Rewrites/PureEngine/Resources/Textures/");
+	
 		Material& mechMaterial = g_materials["Mech"];
 		mechMaterial.baseColor = "mech_col";
 		mechMaterial.emissive = "mech_emi";
 		mechMaterial.normalMap= "mech_nrm";
 		mechMaterial.rma= "mech_rma";
 
-
 	}
 
-	void Load(const std::string& path) 
+
+	void LoadTexturesFromDirectory(const std::string& directoryPath)
 	{
-		std::string fileName = Util::GetFileNameFromPath(path);
-		stbi_set_flip_vertically_on_load(true);
-		g_textures[fileName] = Texture();
-		g_textures[fileName].LoadTexture(path);
-		std::cout << "Loaded: " << path << " '" << fileName << "'\n";
+
+		// distinguishes a file from a directory
+		struct stat sb;
 		
+		// output all files entries within the directory
+		for (const auto& entry : std::filesystem::directory_iterator(directoryPath)) {
+
+			std::filesystem::path outfilename = entry.path();
+			std::string outfilename_str = outfilename.string();
+			const char* path = outfilename_str.c_str();
+
+			if (stat(path, &sb) == 0 && !(sb.st_mode & S_IFDIR)) 
+			{
+				std::string fileName = Util::GetFileNameFromPath(path);
+				stbi_set_flip_vertically_on_load(true);
+				g_textures[fileName] = Texture();
+				g_textures[fileName].LoadTexture(path);
+				std::cout << "Loaded: " << path << " '" << fileName << "'\n";
+			}
+
+			else {
+				std::cout << "LoadTexturesFromDirectory(..) failed: '" << directoryPath << "' was not loaded correctly\n";
+			}
+		}
 	}
 
 	Material* GetMaterialByName(const std::string& name)
