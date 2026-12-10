@@ -6,13 +6,13 @@
 struct Mesh
 {
 	void Create(const std::vector<Vertex>& vertices, const std::vector<uint32_t>& indices);
+	void Create(const std::vector<Vertex>& vertices);
 	void Upload();
 	void Cleanup();
 	
 	size_t GetVertexCount() { return m_vertices.size(); }
 	size_t GetIndexCount()  { return m_indices.size(); }
 	
-
 
 	uint32_t m_vao;
 	uint32_t m_vbo;

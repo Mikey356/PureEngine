@@ -7,6 +7,8 @@
 #include "AssetManager/Model.h"
 #include "AssetManager/AssetManager.h"
 
+#include "Debug/Debug.h"
+
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -18,6 +20,7 @@ namespace Renderer
 
 	RenderMode g_renderMode;
 	Player& g_player = Game::GetPlayer();
+	Mesh g_pointsMesh;
 	std::unordered_map<std::string, Shader> g_shaders;
 	std::unordered_map<std::string, Model> g_models;
 	
@@ -67,6 +70,7 @@ namespace Renderer
 			if (!model) continue;
 
 			quadShader->SetMat4("u_model", gameObject.GetWorldMatrix());
+			
 
 			for (Mesh& mesh : model->m_meshes)
 			{
@@ -85,6 +89,22 @@ namespace Renderer
 				glBindVertexArray(mesh.m_vao);
 				glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
 			}
+				
+			
+		}
+
+		const std::vector<DebugPoint>& debugPoints = Debug::GetDebugPoints();
+		std::vector<Vertex> pointVertices;
+
+		for (const DebugPoint& point : debugPoints)
+		{
+			Vertex& vertex = pointVertices.emplace_back();
+			vertex.position = point.position;
+			vertex.normal = point.color;
+
+			g_pointsMesh.Create(pointVertices);
+			g_pointsMesh.Upload();
+
 		}
 
 	}

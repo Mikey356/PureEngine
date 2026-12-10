@@ -7,6 +7,11 @@ void Mesh::Create(const std::vector<Vertex>& vertices, const std::vector<uint32_
 	m_indices = indices;
 }
 
+void Mesh::Create(const std::vector<Vertex>& vertices)
+{
+	m_vertices = vertices;
+}
+
 void Mesh::Cleanup()
 {
 	glDeleteVertexArrays(1, &m_vao);

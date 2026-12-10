@@ -2,6 +2,7 @@
 
 #include "Backend/Backend.h"
 #include "Objects/GameObject.h"
+#include "Debug/Debug.h"
 
 #include <vector>
 
@@ -36,7 +37,7 @@ namespace Game
 		g_lastFrame = g_currentFrame;
 
 		g_player.Update(g_deltaTime);
-	
+		
 		for (GameObject& gameObject : GetGameObjects()) {
 			gameObject.Update(g_deltaTime);
 		}

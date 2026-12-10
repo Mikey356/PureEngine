@@ -4,6 +4,16 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+struct Point
+{
+	Point() = default;
+	Point(float x, float y, float z) {
+		position = glm::vec3(x, y, z);
+	}
+	glm::vec3 position = glm::vec3(0.0f);
+
+	float radius = 1.0f;
+};
 struct Transform
 {
 	glm::vec3 position = glm::vec3(0.0f);
