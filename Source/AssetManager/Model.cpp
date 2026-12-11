@@ -70,8 +70,6 @@ void Model::Load(const std::string& path)
                     vertex.uvs.y = attrib.texcoords[2 * size_t(idx.texcoord_index) + 1];
                 }
 
-               
-
             }
            
            index_offset += vertCount;

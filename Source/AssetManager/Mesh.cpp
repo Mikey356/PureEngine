@@ -5,11 +5,20 @@ void Mesh::Create(const std::vector<Vertex>& vertices, const std::vector<uint32_
 {
 	m_vertices = vertices;
 	m_indices = indices;
+	// free handles from memory, before uploading data to the GPU
+	Cleanup();
+	glGenVertexArrays(1, &m_vao);
+	glGenBuffers(1, &m_vbo);
+	glGenBuffers(1, &m_ebo);
 }
 
 void Mesh::Create(const std::vector<Vertex>& vertices)
 {
 	m_vertices = vertices;
+	Cleanup();
+	glGenVertexArrays(1, &m_vao);
+	glGenBuffers(1, &m_vbo);
+	glGenBuffers(1, &m_ebo);
 }
 
 void Mesh::Cleanup()
@@ -21,13 +30,8 @@ void Mesh::Cleanup()
 
 void Mesh::Upload()
 {
-	// free handles from memory, before uploading data to the GPU
-	Cleanup();
-	glGenVertexArrays(1, &m_vao);
-	glGenBuffers(1, &m_vbo);
-	glGenBuffers(1, &m_ebo);
-	glBindVertexArray(m_vao);
 
+	glBindVertexArray(m_vao);
 	glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * m_vertices.size(), m_vertices.data(), GL_STATIC_DRAW);
 	

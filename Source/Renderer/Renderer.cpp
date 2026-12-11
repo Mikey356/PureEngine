@@ -20,7 +20,12 @@ namespace Renderer
 
 	RenderMode g_renderMode;
 	Player& g_player = Game::GetPlayer();
+    const std::vector<DebugPoint>& g_debugPoints = Debug::GetDebugPoints();
+	// points lol
 	Mesh g_pointsMesh;
+	std::vector<Vertex> g_pointVertices;
+	
+	// fast way to create shaders
 	std::unordered_map<std::string, Shader> g_shaders;
 	std::unordered_map<std::string, Model> g_models;
 	
@@ -33,19 +38,24 @@ namespace Renderer
 	void Init()
 	{
 		glEnable(GL_DEPTH_TEST);
-		std::vector<Vertex> vertices;
-	
-		vertices.emplace_back(Vertex(0.5f, 0.5f, 0.0f));
-		vertices.emplace_back(Vertex(0.5f, -0.5f, 0.0f));
-		vertices.emplace_back(Vertex(-0.5f, -0.5f, 0.0f));
-		vertices.emplace_back(Vertex(-0.5f, 0.5f, 0.0f));
 
-		std::vector<uint32_t> indices = { 0, 1, 3, 1, 2, 3 };
-
+		Debug::BeginFrame();
 		CreateModel("Mech", "Resources/Models/Mech.obj");
-		CreateModel("Backpack", "Resources/Models/backpack/backpack.obj");
 		CreateShader("QuadShader", "Resources/Shaders/quad.vert", "Resources/Shaders/quad.frag");
+
+		if (g_pointVertices.empty())
+		{
+			for (const DebugPoint& point : g_debugPoints)
+			{
+				Vertex& vertex = g_pointVertices.emplace_back();
+				vertex.position = point.position;
+				vertex.normal = point.color;
+			}
+			g_pointsMesh.Create(g_pointVertices);
+			g_pointsMesh.Upload();
+		}
 		
+	
 	}
 
 	void RenderFrame()
@@ -85,7 +95,6 @@ namespace Renderer
 				if (emissiveTexture) glBindTextureUnit(1, emissiveTexture->GetHandle());
 				if (normalMapTexture) glBindTextureUnit(2, normalMapTexture->GetHandle());
 				if (rmaTexture) glBindTextureUnit(3, rmaTexture->GetHandle());
-
 				glBindVertexArray(mesh.m_vao);
 				glDrawElements(GL_TRIANGLES, mesh.GetIndexCount(), GL_UNSIGNED_INT, 0);
 			}
@@ -93,20 +102,11 @@ namespace Renderer
 			
 		}
 
-		const std::vector<DebugPoint>& debugPoints = Debug::GetDebugPoints();
-		std::vector<Vertex> pointVertices;
-
-		for (const DebugPoint& point : debugPoints)
-		{
-			Vertex& vertex = pointVertices.emplace_back();
-			vertex.position = point.position;
-			vertex.normal = point.color;
-
-			g_pointsMesh.Create(pointVertices);
-			g_pointsMesh.Upload();
-
-		}
-
+		// mesh upload is not finding the vertices, or the mesh is not getting the vertices
+		std::cout << "The number of vertices in points mesh: '" << g_pointVertices.size() << "'\n";
+		glBindVertexArray(g_pointsMesh.m_vao);
+		
+		
 	}
 
 	void HotLoadShaders()
@@ -158,7 +158,7 @@ namespace Renderer
 		}
 
 		// if all models were not found, return nullptr
-		std::cout << "ERROR::INVALID MODEL OBJECT BRAH\n";
+		std::cout << "GetModel(..) failed: '" << name << "'\n";
 		return nullptr;
 	}
 
