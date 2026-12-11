@@ -42,16 +42,8 @@ namespace Renderer
 		Debug::BeginFrame();
 		CreateModel("Mech", "Resources/Models/Mech.obj");
 		CreateShader("QuadShader", "Resources/Shaders/quad.vert", "Resources/Shaders/quad.frag");
-		for (const DebugPoint& point : g_debugPoints)
-		{
-			Vertex& vertex = g_pointVertices.emplace_back();
-			vertex.position = point.position;
-			vertex.normal = point.color;
-			if (g_pointVertices.empty())
-			{
-				g_pointsMesh.Create(g_pointVertices);
-			}
-		}
+		
+		g_pointsMesh.Create(g_pointVertices);
 		g_pointsMesh.Upload();
 		
 	
@@ -100,9 +92,15 @@ namespace Renderer
 				
 			
 		}
+		for (const DebugPoint& point : g_debugPoints)
+		{
+			Vertex& vertex = g_pointVertices.emplace_back();
+			vertex.position = point.position;
+			vertex.normal = point.color;
 
+		}
 		// mesh upload is not finding the vertices, or the mesh is not getting the vertices
-		std::cout << "The number of vertices in points mesh: '" << g_pointsMesh.GetVertexCount() << "'\n";
+		std::cout << "The number of vertices in points mesh: '" << g_pointVertices.size() << "'\n";
 		glBindVertexArray(g_pointsMesh.m_vao);
 		glPointSize(0.3f);
 		glDrawArrays(GL_POINTS, 0, g_pointVertices.size());
