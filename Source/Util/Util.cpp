@@ -30,5 +30,10 @@ namespace Util
 				std::cout << path << std::endl;
 		}
 	}
+
+	void RayAABBIntersection()
+	{
+
+	}
 	
 }

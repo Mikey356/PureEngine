@@ -1,5 +1,7 @@
 #include "Backend/Backend.h"
 #include "Renderer/Renderer.h"
+#include "Debug/Debug.h"
+
 #include "Input/Input.h"
 #include "Game/Game.h"
 #include "AssetManager/AssetManager.h"
@@ -18,6 +20,7 @@ int main()
 	{
 		HotKeys();
 		Backend::BeginFrame();
+		Debug::BeginFrame();
 		Game::Update();
 		Backend::EndFrame();
 		Renderer::RenderFrame();
@@ -42,4 +45,5 @@ void HotKeys()
 	}
 
 	if(Input::KeyPressed(PURE_KEY_F))	Backend::ToggleFullScreen();
+	if (Input::KeyPressed(PURE_KEY_TAB)) Backend::ToggleCursor();
 }

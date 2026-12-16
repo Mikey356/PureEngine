@@ -1,8 +1,13 @@
 #include "Model.h"
+
 #define TINYOBJLOADER_DISABLE_FAST_FLOAT
 #define TINYOBJLOADER_IMPLEMENTATION
 #include "tinyobj_loader.h"
+
 #include "Renderer/Types/Texture.h"
+
+#include <glm/glm.hpp>
+
 #include <iostream>
 
 
@@ -17,11 +22,11 @@ void Model::Load(const std::string& path)
      std::string err;
 
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, path.c_str());
-
     //if (!warn.empty()) std::cout << warn << '\n';
     //if (!err.empty())  std::cerr << err << '\n';
     //if (!ret)          exit(1);
 
+   
     // Loop over meshes in the model
     for (tinyobj::shape_t& shape : shapes) 
     {
@@ -48,7 +53,7 @@ void Model::Load(const std::string& path)
                 indices.emplace_back(indices.size());
 
                 Vertex& vertex = vertices.emplace_back();
-
+            
                 
                 // Positions
                 vertex.position.x = attrib.vertices[3 * size_t(idx.vertex_index) + 0];
@@ -70,10 +75,13 @@ void Model::Load(const std::string& path)
                     vertex.uvs.y = attrib.texcoords[2 * size_t(idx.texcoord_index) + 1];
                 }
 
+                // Update aabb
+                m_aabbMin = glm::min(m_aabbMin, vertex.position); // shrinks form highest -> lowest
+                m_aabbMax = glm::max(m_aabbMax, vertex.position); // grows from lowest -> highest
             }
            
            index_offset += vertCount;
-           
+
         }
         
         // Generate Tangents
@@ -99,12 +107,11 @@ void Model::Load(const std::string& path)
             vert1.tangent = tangent;
             vert2.tangent = tangent;
         }
-
         Mesh& mesh = m_meshes.emplace_back();
         mesh.Create(vertices, indices);
         mesh.Upload();
+     
     }
-
     std::cout << "Loaded models: " << path << '\n';
 }
 

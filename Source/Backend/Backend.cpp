@@ -11,10 +11,11 @@ extern "C"
 	__declspec(dllexport) unsigned __int32 NvOptimusEnablement = 0x1;
 }
 
+
 namespace Backend
 {
 	void FramebufferSizeCallback(GLFWwindow* window, int width, int height);
-
+	void SetCursorMode(CursorMode cursorMode);
 	GLFWwindow* g_window = nullptr;
 	GLFWmonitor* g_monitor = nullptr;
 	const GLFWvidmode* g_vidMode = nullptr;
@@ -25,7 +26,7 @@ namespace Backend
 	int32_t g_windowedWidth = 0;
 	int32_t g_windowedHeight = 0;
 	WindowMode g_windowMode;
-
+	CursorMode g_cursorMode;
 	bool Init(const std::string& title, int32_t initialWidth, int32_t initialHeight)
 	{
 		glfwInit();
@@ -54,7 +55,7 @@ namespace Backend
 
 
 
-		glfwSetInputMode(g_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		SetCursorMode(CursorMode::CURSOR_HIDDEN);
 
 		// set full screen width and height equal to the video mode's full screen
 		g_fullScreenWidth = g_vidMode->width;
@@ -112,6 +113,34 @@ namespace Backend
 		SetWindowMode(g_windowMode);
 	}
 
+	const CursorMode& GetCursorMode() 
+	{
+		return g_cursorMode;
+	}
+
+
+	void ToggleCursor()
+	{
+		if (g_cursorMode == CursorMode::CURSOR_SHOWN) {
+			g_cursorMode = CursorMode::CURSOR_HIDDEN;
+		}
+		else
+			g_cursorMode = CursorMode::CURSOR_SHOWN;
+
+		SetCursorMode(g_cursorMode);
+	}
+
+	void SetCursorMode(CursorMode cursorMode)
+	{
+		if (cursorMode == CursorMode::CURSOR_SHOWN)
+		{
+			glfwSetInputMode(g_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+		}
+		else
+		{
+			glfwSetInputMode(g_window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+		}
+	}
 	void SetWindowMode(WindowMode windowMode)
 	{
 		if (windowMode == WindowMode::FULL_SCREEN)

@@ -19,19 +19,19 @@ namespace Renderer
 {
 
 	RenderMode g_renderMode;
-	Player& g_player = Game::GetPlayer();
-    const std::vector<DebugPoint>& g_debugPoints = Debug::GetDebugPoints();
-	// points lol
-	Mesh g_pointsMesh;
-	std::vector<Vertex> g_pointVertices;
 	
-	// fast way to create shaders
+
+	Mesh g_debugPointsMesh;
+	Mesh g_debugLinesMesh;
+	std::vector<Vertex> g_debugPointVertices;
+	std::vector<Vertex> g_debugLineVertices;
+	
+
 	std::unordered_map<std::string, Shader> g_shaders;
-	std::unordered_map<std::string, Model> g_models;
+	
 	
 	void CreateShader(const std::string& name, const std::string& vertPath, const std::string& fragPath);
-	void CreateModel(const std::string& name, const std::string& path);
-	void CreateModel(const std::string& name, const std::vector<Vertex>& vertices, const std::vector<uint32_t>& indices);
+
 	Shader* GetShader(const std::string& name);
 	Model* GetModel(const std::string& name);
 	
@@ -39,35 +39,37 @@ namespace Renderer
 	{
 		glEnable(GL_DEPTH_TEST);
 
-		Debug::BeginFrame();
-		CreateModel("Mech", "Resources/Models/Mech.obj");
 		CreateShader("QuadShader", "Resources/Shaders/quad.vert", "Resources/Shaders/quad.frag");
+		CreateShader("DebugShader", "Resources/Shaders/debug_solid_color.vert", "Resources/Shaders/debug_solid_color.frag");
+		g_debugPointsMesh.Create();
+		g_debugLinesMesh.Create();
 		
-		g_pointsMesh.Create(g_pointVertices);
-		g_pointsMesh.Upload();
-		
-	
 	}
 
 	void RenderFrame()
 	{
 		Shader* quadShader = GetShader("QuadShader");
+		Shader* debugShader = GetShader("DebugShader");
 		if (!quadShader) return;
-		
+		if (!debugShader) return;
+
+		Player& player = Game::GetPlayer();
+		Camera& camera = player.GetCamera();
+		const std::vector<DebugPoint>& debugPoints = Debug::GetDebugPoints();
+		const std::vector<DebugLine>& debugLines = Debug::GetDebugLines();
+
 		glClearColor(0.4, 0.3, 2, 1.0);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		
-		Camera& camera = g_player.GetCamera();
+		glEnable(GL_DEPTH_TEST);
 		glm::mat4 projection = glm::perspective(glm::radians(PURE_FOV), (float)Backend::GetCurrentWindowWidth() / Backend::GetCurrentWindowHeight(), PURE_NEAR_PLANE, PURE_FAR_PLANE);
 		glm::mat4 view = camera.GetViewMatrix();
 		quadShader->Activate();
 		quadShader->SetMat4("u_projection", projection);
 		quadShader->SetMat4("u_view", view);
-
 		// Render game objects
 		for (GameObject& gameObject : Game::GetGameObjects())
 		{
-			Model* model = GetModel(gameObject.GetModelName());
+			Model* model = AssetManager::GetModel(gameObject.GetModelName());
 			if (!model) continue;
 
 			quadShader->SetMat4("u_model", gameObject.GetWorldMatrix());
@@ -92,18 +94,54 @@ namespace Renderer
 				
 			
 		}
-		for (const DebugPoint& point : g_debugPoints)
+
+		debugShader->Activate();
+		debugShader->SetMat4("u_projection", projection);
+		debugShader->SetMat4("u_view", view);
+
+		// Draw points
+		g_debugPointVertices.clear();
+
+		for (const DebugPoint& point : debugPoints)
 		{
-			Vertex& vertex = g_pointVertices.emplace_back();
+			Vertex& vertex = g_debugPointVertices.emplace_back();
 			vertex.position = point.position;
 			vertex.normal = point.color;
-
 		}
-		// mesh upload is not finding the vertices, or the mesh is not getting the vertices
-		std::cout << "The number of vertices in points mesh: '" << g_pointVertices.size() << "'\n";
-		glBindVertexArray(g_pointsMesh.m_vao);
-		glPointSize(0.3f);
-		glDrawArrays(GL_POINTS, 0, g_pointVertices.size());
+
+		
+		if (!g_debugPointVertices.empty()) {
+			g_debugPointsMesh.UploadVertices(g_debugPointVertices);
+		}
+
+		glBindVertexArray(g_debugPointsMesh.m_vao);
+		glDisable(GL_DEPTH_TEST);
+		glPointSize(5.0f);
+		glDrawArrays(GL_POINTS, 0, g_debugPointsMesh.GetVertexCount());
+
+		// Draw lines
+		g_debugLineVertices.clear();
+
+		for (const DebugLine& debugLine : debugLines)
+		{
+			Vertex& v1 = g_debugLineVertices.emplace_back();
+			v1.position = debugLine.p1.position;
+			v1.normal = debugLine.p1.color;
+			
+			Vertex& v2 = g_debugLineVertices.emplace_back();
+			v2.position = debugLine.p2.position;
+			v2.normal = debugLine.p2.color;
+		}
+
+
+		if (!g_debugLineVertices.empty()) {
+			g_debugLinesMesh.UploadVertices(g_debugLineVertices);
+		}
+
+		glBindVertexArray(g_debugLinesMesh.m_vao);
+		glDisable(GL_DEPTH_TEST);
+		glDrawArrays(GL_LINES, 0, g_debugLinesMesh.GetVertexCount());
+
 	}
 
 	void HotLoadShaders()
@@ -119,19 +157,6 @@ namespace Renderer
 		g_shaders[name].Load(vertPath, fragPath);
 	}
 
-	void CreateModel(const std::string& name, const std::string& path)
-	{
-		// Create shader and loads paths
-		g_models[name] = Model();
-		g_models[name].Load(path);
-	}
-
-	void CreateModel(const std::string& name, const std::vector<Vertex>& vertices, const std::vector<uint32_t>& indices)
-	{
-		// Create shader and loads paths
-		g_models[name] = Model();
-		g_models[name].Load(vertices, indices);
-	}
 
 	Shader* GetShader(const std::string& name)
 	{
@@ -140,22 +165,9 @@ namespace Renderer
 			// if there's a matching shader name, return the shader
 			if (it.first == name)
 				return &it.second;
-			// otherwise, return null pointer
-			else
-				return nullptr;
 		}
-	}
-	Model* GetModel(const std::string& name)
-	{
-		for (auto& it : g_models)
-		{
-			// if there's a matching model name, return the model
-			if (it.first == name)
-				return &it.second;
-		}
-
-		// if all models were not found, return nullptr
-		std::cout << "GetModel(..) failed: '" << name << "'\n";
+		// if all shaders were not found, return null pointer
+		std::cout << "GetShader(..) failed: '" << name << "'\n";
 		return nullptr;
 	}
 
@@ -187,7 +199,6 @@ namespace Renderer
 	void Cleanup()
 	{
 		for (auto& it : g_shaders) it.second.Cleanup();
-		for (auto& it : g_models) it.second.Cleanup();
-
+		AssetManager::Cleanup();
 	}
 }

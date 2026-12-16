@@ -21,11 +21,11 @@ namespace Game
 		g_player.Init(position, rotation);
 
 		GameObject& gameObject = g_gameObjects.emplace_back();
-		gameObject.SetModel("Mech");
+		gameObject.SetModelName("Mech");
 		gameObject.SetPosition(glm::vec3(0.0f, 0.0f, 0.0f));
 
 		GameObject& gameObject2 = g_gameObjects.emplace_back();
-		gameObject2.SetModel("Mech");
+		gameObject2.SetModelName("Mech");
 		gameObject2.SetPosition(glm::vec3(2.5f, 0.0f, 0.0f));
 		gameObject2.SetScale(glm::vec3(1.5f));
 	}

@@ -1,15 +1,16 @@
 #include "GameObject.h"
 
+#include "AssetManager/AssetManager.h"
 #include "Debug/Debug.h"
 #include "Types/Constants.h"
 
 void GameObject::Update(float deltaTime) 
 {
 	m_worldMatrix = m_transform.ToMat4();
-	Debug::DrawPoint(m_transform.position, PURE_COLOR_ORANGE);
+	Debug::DrawAABB(AssetManager::GetModel(GetModelName())->m_aabbMin, AssetManager::GetModel(GetModelName())->m_aabbMax, m_worldMatrix, PURE_COLOR_MINT);
 }
 
-void GameObject::SetModel(const std::string& modelName) { 
+void GameObject::SetModelName(const std::string& modelName) { 
 	m_modelName = modelName; 
 }
 

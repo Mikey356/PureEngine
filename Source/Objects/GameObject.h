@@ -9,7 +9,7 @@ struct GameObject
 {
 	void Update(float deltaTime);
 
-	void SetModel(const std::string& modelName);
+	void SetModelName(const std::string& modelName);
 
 	void SetPosition(const glm::vec3& position) { m_transform.position = position; }
 	void SetRotation(const glm::vec3& rotation) { m_transform.rotation = rotation; }

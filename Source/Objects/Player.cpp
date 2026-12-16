@@ -2,6 +2,7 @@
 
 #include "Input/Input.h"
 #include "Types/Constants.h"
+#include "Backend/Backend.h"
 
 #include <iostream>
 
@@ -32,9 +33,15 @@ void Player::Update(float deltaTime)
 	m_rotation.x = glm::clamp(m_rotation.x, static_cast<float>(-PURE_HALF_PI), static_cast<float>(PURE_HALF_PI));
 	//Camera
 	m_camera.SetPosition(m_position);
-	
-	m_camera.SetRotation(m_rotation);
+	if (Backend::GetCursorMode() == CursorMode::CURSOR_SHOWN) {
+
+		m_camera.SetRotation(glm::vec3(0.0f));
+	}
+	else {
+		m_camera.SetRotation(m_rotation);
+	}
 	m_camera.Update();
+
 }
 
 void Player::SetPosition(const glm::vec3& position) {
